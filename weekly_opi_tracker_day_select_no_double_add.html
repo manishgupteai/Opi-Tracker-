@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Weekly OPI Tracker</title>
+  <style>
+    :root {
+      --bg-1: #031633;
+      --bg-2: #0b3f8f;
+      --bg-3: #38bdf8;
+      --text: #eaf6ff;
+      --muted: #a8c7e8;
+      --light: #e7f5ff;
+      --cyan: #67e8f9;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --danger-soft: #ffe4e6;
+      --shadow: rgba(0, 0, 0, 0.30);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: #031633;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 10px;
+      background:
+        radial-gradient(circle at 12% 16%, rgba(103, 232, 249, 0.30), transparent 28%),
+        radial-gradient(circle at 86% 8%, rgba(96, 165, 250, 0.35), transparent 32%),
+        linear-gradient(-45deg, var(--bg-1), #06265a, var(--bg-2), #075985, var(--bg-3));
+      background-size: 300% 300%;
+      animation: bgMove 12s ease infinite;
+    }
+
+    @keyframes bgMove {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      padding-bottom: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.14);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.24);
+      font-size: 20px;
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 6vw, 30px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+    }
+
+    .week-pill {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: var(--light);
+      font-size: 11px;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+      text-align: center;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 16px;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.08)),
+        linear-gradient(135deg, #051a3f, #0b4aad, #38bdf8);
+      box-shadow: 0 16px 38px var(--shadow);
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: -70%;
+      background: conic-gradient(from 180deg, transparent, rgba(255,255,255,0.23), transparent 30%);
+      animation: shine 9s linear infinite;
+      z-index: -1;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 23px;
+      background: linear-gradient(135deg, rgba(3, 22, 51, 0.72), rgba(13, 71, 161, 0.55));
+      z-index: -1;
+    }
+
+    @keyframes shine {
+      to { transform: rotate(360deg); }
+    }
+
+    .hero-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .amount {
+      font-size: clamp(42px, 13vw, 60px);
+      font-weight: 950;
+      letter-spacing: -0.08em;
+      margin: 4px 0 0;
+      line-height: .95;
+    }
+
+    .time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--light);
+      margin-top: 4px;
+    }
+
+    .target-box {
+      text-align: right;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 9px 10px;
+      border-radius: 14px;
+      min-width: 106px;
+    }
+
+    .target-box small {
+      display: block;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 700;
+      font-size: 10px;
+    }
+
+    .target-box strong {
+      font-size: 16px;
+    }
+
+    .progress-wrap {
+      margin-top: 14px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress {
+      height: 14px;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #7dd3fc, #2563eb, #67e8f9);
+      background-size: 200% 100%;
+      animation: fillGlow 2s linear infinite;
+      transition: width 450ms ease;
+    }
+
+    @keyframes fillGlow {
+      to { background-position: 200% 50%; }
+    }
+
+    .panel {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.11);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.18);
+      backdrop-filter: blur(18px);
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: .9fr 1fr 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      margin: 0 0 5px;
+      color: var(--light);
+      font-weight: 750;
+    }
+
+    input, select {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.95);
+      color: #0f172a;
+      font-size: 17px;
+      padding: 0 10px;
+      outline: none;
+      font-weight: 750;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 4px rgba(103, 232, 249, 0.24);
+    }
+
+    .add-btn {
+      margin-top: 8px;
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      color: white;
+      font-weight: 900;
+      font-size: 15px;
+      background: linear-gradient(135deg, #082f6f, #2563eb, #38bdf8);
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+      border: 0;
+      cursor: pointer;
+    }
+
+    .add-btn:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .utility-row {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .ghost-btn {
+      min-height: 38px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.12);
+      color: var(--light);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .section-title {
+      margin: 14px 2px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 8px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .section-title span {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .day-card {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 14px;
+      padding: 8px 7px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .day-card.active {
+      background: rgba(103, 232, 249, 0.22);
+      border-color: rgba(103, 232, 249, 0.55);
+    }
+
+    .day-card b {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 3px;
+      color: var(--light);
+    }
+
+    .day-card span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .logs, .slabs {
+      display: grid;
+      gap: 8px;
+    }
+
+    .day-group {
+      background: rgba(255,255,255,0.10);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 18px;
+      padding: 10px;
+      backdrop-filter: blur(14px);
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .day-head strong {
+      font-size: 14px;
+      color: var(--light);
+    }
+
+    .day-head span {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .log-card {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      background: rgba(255,255,255,0.94);
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 9px 10px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.10);
+    }
+
+    .log-main {
+      min-width: 0;
+    }
+
+    .log-time {
+      font-size: 12px;
+      font-weight: 850;
+      color: #0f3c88;
+    }
+
+    .log-date {
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+    }
+
+    .log-duration {
+      font-size: 14px;
+      font-weight: 950;
+      color: #075985;
+      white-space: nowrap;
+    }
+
+    .cancel-btn {
+      border: 0;
+      min-width: 58px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .slab {
+      display: grid;
+      grid-template-columns: .9fr .75fr 1.2fr;
+      gap: 7px;
+      align-items: center;
+      background: rgba(255,255,255,0.92);
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 10px 11px;
+      border-left: 5px solid rgba(56,189,248,0.45);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.10);
+    }
+
+    .slab.active {
+      background: linear-gradient(90deg, #e0f2fe, #ffffff);
+      border-left-color: #0b4aad;
+    }
+
+    .slab.done {
+      border-left-color: var(--success);
+    }
+
+    .slab .money {
+      font-weight: 950;
+      color: #1d4ed8;
+      font-size: 15px;
+    }
+
+    .slab .hrs {
+      font-weight: 850;
+      color: #334155;
+      font-size: 14px;
+    }
+
+    .slab .left {
+      text-align: right;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 800;
+    }
+
+    .slab.done .left {
+      color: var(--success);
+    }
+
+    .empty-box {
+      background: rgba(255,255,255,0.10);
+      border: 1px dashed rgba(255,255,255,0.24);
+      border-radius: 16px;
+      padding: 14px;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 750;
+      font-size: 13px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      background: #e0f2fe;
+      color: #082f49;
+      padding: 11px 15px;
+      border-radius: 999px;
+      font-weight: 900;
+      box-shadow: 0 14px 34px rgba(0,0,0,0.28);
+      transition: 260ms ease;
+      z-index: 20;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 380px) {
+      .days-grid { grid-template-columns: repeat(3, 1fr); }
+      .form { grid-template-columns: 1fr 1fr 1fr; }
+      input, select { font-size: 15px; padding: 0 8px; }
+      .log-card { grid-template-columns: 1fr auto; }
+      .cancel-btn { grid-column: 2; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">🧮</div>
+        <h1>Weekly OPI</h1>
+      </div>
+      <div class="week-pill" id="weekPill">Mon–Sun</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="label">Current Slab</div>
+          <div class="amount" id="amount">₹0</div>
+          <div class="time" id="totalTime">0h 0m logged</div>
+        </div>
+        <div class="target-box">
+          <small>Next Target</small>
+          <strong id="nextTarget">44h</strong>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="progressText">44h left for ₹0</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="progress">
+          <div class="fill" id="progressFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="form">
+        <div class="field">
+          <label for="daySelect">Day</label>
+          <select id="daySelect">
+            <option value="0">Mon</option>
+            <option value="1">Tue</option>
+            <option value="2">Wed</option>
+            <option value="3">Thu</option>
+            <option value="4">Fri</option>
+            <option value="5">Sat</option>
+            <option value="6">Sun</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hours">Hours</label>
+          <input id="hours" type="number" min="0" inputmode="numeric" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="minutes">Minutes</label>
+          <input id="minutes" type="number" min="0" max="59" inputmode="numeric" placeholder="0" />
+        </div>
+      </div>
+
+      <button class="add-btn" id="addBtn" onclick="manualAdd()">Add Entry</button>
+
+      <div class="utility-row">
+        <button class="ghost-btn" onclick="resetWeek()">Reset Week</button>
+      </div>
+    </section>
+
+    <div class="section-title">
+      <h2>📅 Week Days</h2>
+      <span id="historySummary">Mon start week</span>
+    </div>
+    <section class="days-grid" id="daysGrid"></section>
+
+    <div class="section-title">
+      <h2>🕒 History</h2>
+      <span>Cancel removes selected entry</span>
+    </div>
+    <section class="logs" id="logs"></section>
+
+    <div class="section-title">
+      <h2>📊 Slabs</h2>
+      <span>Auto saved</span>
+    </div>
+    <section class="slabs" id="slabs"></section>
+  </main>
+
+  <div class="toast" id="toast">Updated</div>
+
+  <script>
+    const slabs = [
+      { amount: 0, hours: 44 },
+      { amount: 1000, hours: 48 },
+      { amount: 2000, hours: 52 },
+      { amount: 3000, hours: 56 },
+      { amount: 4000, hours: 60 },
+      { amount: 5000, hours: 64 },
+      { amount: 6000, hours: 68 }
+    ];
+
+    const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const STORAGE_KEY = "weekly_opi_tracker_minutes_v5";
+    const HISTORY_KEY = "weekly_opi_tracker_history_v5";
+    const WEEK_KEY = "weekly_opi_tracker_week_v5";
+
+    let totalMinutes = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+    let history = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    let lastAddLock = false;
+
+    function getWeekStart(date = new Date()) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function getWeekEnd(date = new Date()) {
+      const start = getWeekStart(date);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      end.setHours(23, 59, 59, 999);
+      return end;
+    }
+
+    function getWeekId(date = new Date()) {
+      const start = getWeekStart(date);
+      const y = start.getFullYear();
+      const m = String(start.getMonth() + 1).padStart(2, "0");
+      const d = String(start.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function autoWeekCheck() {
+      const currentWeek = getWeekId();
+      const savedWeek = localStorage.getItem(WEEK_KEY);
+
+      if (!savedWeek) {
+        localStorage.setItem(WEEK_KEY, currentWeek);
+      } else if (savedWeek !== currentWeek) {
+        totalMinutes = 0;
+        history = [];
+        localStorage.setItem(STORAGE_KEY, "0");
+        localStorage.setItem(HISTORY_KEY, "[]");
+        localStorage.setItem(WEEK_KEY, currentWeek);
+      }
+
+      const start = getWeekStart();
+      const end = getWeekEnd();
+      const startTxt = start.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+      const endTxt = end.toLocaleDateString("en-IN", { day: "2-digit", month: "short" });
+      document.getElementById("weekPill").textContent = `${startTxt}–${endTxt}`;
+
+      if (!history.length) {
+        document.getElementById("daySelect").value = "0"; // First entry is Monday
+      } else {
+        document.getElementById("daySelect").value = String(getNextSuggestedDay());
+      }
+    }
+
+    function getDayDate(dayIndex) {
+      const start = getWeekStart();
+      const date = new Date(start);
+      date.setDate(start.getDate() + Number(dayIndex));
+      return date;
+    }
+
+    function getNextSuggestedDay() {
+      for (let i = 0; i < 7; i++) {
+        const hasEntry = history.some(item => Number(item.dayIndex) === i);
+        if (!hasEntry) return i;
+      }
+      const last = history[history.length - 1];
+      return last ? Number(last.dayIndex) : 0;
+    }
+
+    function formatMoney(value) {
+      return "₹" + value.toLocaleString("en-IN");
+    }
+
+    function formatTime(minutes) {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      return `${h}h ${m}m`;
+    }
+
+    function formatShortTime(minutes) {
+      const h = Math.floor(minutes / 60);
+      const m = minutes % 60;
+      if (!minutes) return "0h";
+      if (m === 0) return `${h}h`;
+      if (h === 0) return `${m}m`;
+      return `${h}h ${m}m`;
+    }
+
+    function formatDayHeading(dayIndex) {
+      const date = getDayDate(dayIndex);
+      return date.toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "2-digit",
+        month: "short"
+      });
+    }
+
+    function formatAddedTime(iso) {
+      return new Date(iso).toLocaleTimeString("en-IN", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function getStatus() {
+      const totalHours = totalMinutes / 60;
+      let current = { amount: 0, hours: 0 };
+      let next = slabs[0];
+
+      for (let i = 0; i < slabs.length; i++) {
+        if (totalHours >= slabs[i].hours) {
+          current = slabs[i];
+          next = slabs[i + 1] || null;
+        }
+      }
+
+      return { current, next, totalHours };
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, String(totalMinutes));
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+    }
+
+    function render() {
+      const { current, next, totalHours } = getStatus();
+
+      document.getElementById("amount").textContent = formatMoney(current.amount);
+      document.getElementById("totalTime").textContent = `${formatTime(totalMinutes)} logged`;
+
+      const targetHours = next ? next.hours : slabs[slabs.length - 1].hours;
+      const baseHours = current.hours || 0;
+      const range = Math.max(1, targetHours - baseHours);
+      const doneInRange = Math.max(0, totalHours - baseHours);
+      const percent = next ? Math.min(100, Math.round((doneInRange / range) * 100)) : 100;
+
+      document.getElementById("progressFill").style.width = `${percent}%`;
+      document.getElementById("progressPercent").textContent = `${percent}%`;
+
+      if (next) {
+        const leftMinutes = Math.max(0, Math.ceil(next.hours * 60 - totalMinutes));
+        document.getElementById("nextTarget").textContent = `${next.hours}h`;
+        document.getElementById("progressText").textContent =
+          `${formatTime(leftMinutes)} left for ${formatMoney(next.amount)}`;
+      } else {
+        document.getElementById("nextTarget").textContent = "Max";
+        document.getElementById("progressText").textContent = "Top slab achieved";
+      }
+
+      renderDays();
+      renderLogs();
+      renderSlabs();
+    }
+
+    function renderDays() {
+      const grid = document.getElementById("daysGrid");
+      grid.innerHTML = "";
+
+      let weekTotal = 0;
+      const selectedDay = Number(document.getElementById("daySelect").value || 0);
+
+      for (let i = 0; i < 7; i++) {
+        const minutes = history
+          .filter(item => Number(item.dayIndex) === i)
+          .reduce((sum, item) => sum + item.minutes, 0);
+
+        weekTotal += minutes;
+
+        const card = document.createElement("div");
+        card.className = `day-card ${i === selectedDay ? "active" : ""}`;
+        card.onclick = () => {
+          document.getElementById("daySelect").value = String(i);
+          renderDays();
+        };
+        card.innerHTML = `
+          <b>${dayNames[i]}</b>
+          <span>${formatShortTime(minutes)}</span>
+        `;
+        grid.appendChild(card);
+      }
+
+      document.getElementById("historySummary").textContent = `Week total: ${formatTime(weekTotal)}`;
+    }
+
+    function renderLogs() {
+      const logsWrap = document.getElementById("logs");
+      logsWrap.innerHTML = "";
+
+      if (!history.length) {
+        logsWrap.innerHTML = `<div class="empty-box">No entries yet. First entry will go to Monday. You can change day before adding.</div>`;
+        return;
+      }
+
+      for (let i = 6; i >= 0; i--) {
+        const entries = history
+          .map((item, idx) => ({ ...item, idx }))
+          .filter(item => Number(item.dayIndex) === i)
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+        if (!entries.length) continue;
+
+        const total = entries.reduce((sum, item) => sum + item.minutes, 0);
+        const block = document.createElement("div");
+        block.className = "day-group";
+
+        const itemsHtml = entries.map(item => `
+          <div class="log-card">
+            <div class="log-main">
+              <div class="log-time">${dayNames[item.dayIndex]} entry • Added ${formatAddedTime(item.createdAt)}</div>
+              <div class="log-date">${formatDayHeading(item.dayIndex)}</div>
+            </div>
+            <div class="log-duration">+${formatTime(item.minutes)}</div>
+            <button class="cancel-btn" onclick="deleteEntry(${item.idx})">Cancel</button>
+          </div>
+        `).join("");
+
+        block.innerHTML = `
+          <div class="day-head">
+            <strong>${formatDayHeading(i)}</strong>
+            <span>${formatTime(total)}</span>
+          </div>
+          ${itemsHtml}
+        `;
+        logsWrap.appendChild(block);
+      }
+    }
+
+    function renderSlabs() {
+      const { next } = getStatus();
+      const slabWrap = document.getElementById("slabs");
+      slabWrap.innerHTML = "";
+
+      slabs.forEach((slab) => {
+        const requiredMinutes = slab.hours * 60;
+        const left = Math.max(0, requiredMinutes - totalMinutes);
+        const done = totalMinutes >= requiredMinutes;
+        const active = next && slab.hours === next.hours;
+
+        const row = document.createElement("div");
+        row.className = `slab ${done ? "done" : ""} ${active ? "active" : ""}`;
+        row.innerHTML = `
+          <div class="money">${formatMoney(slab.amount)}</div>
+          <div class="hrs">${slab.hours}h</div>
+          <div class="left">${done ? "Unlocked" : formatShortTime(left) + " left"}</div>
+        `;
+        slabWrap.appendChild(row);
+      });
+    }
+
+    function addMinutes(minutes, dayIndex) {
+      if (lastAddLock) return;
+
+      if (!minutes || minutes <= 0) {
+        showToast("Enter valid time");
+        return;
+      }
+
+      lastAddLock = true;
+      const btn = document.getElementById("addBtn");
+      btn.disabled = true;
+      btn.textContent = "Added";
+
+      totalMinutes += minutes;
+      history.push({
+        minutes: minutes,
+        dayIndex: Number(dayIndex),
+        createdAt: new Date().toISOString()
+      });
+
+      save();
+      render();
+      showToast(`Added ${formatTime(minutes)} to ${dayNames[dayIndex]}`);
+
+      document.getElementById("daySelect").value = String(getNextSuggestedDay());
+      renderDays();
+
+      setTimeout(() => {
+        lastAddLock = false;
+        btn.disabled = false;
+        btn.textContent = "Add Entry";
+      }, 900);
+    }
+
+    function manualAdd() {
+      const dayIndex = Number(document.getElementById("daySelect").value);
+      const h = Number(document.getElementById("hours").value) || 0;
+      const m = Number(document.getElementById("minutes").value) || 0;
+
+      if (m > 59) {
+        showToast("Minutes should be 0–59");
+        return;
+      }
+
+      addMinutes((h * 60) + m, dayIndex);
+      document.getElementById("hours").value = "";
+      document.getElementById("minutes").value = "";
+    }
+
+    function deleteEntry(index) {
+      const item = history[index];
+      if (!item) return;
+
+      const ok = confirm(`Cancel ${formatTime(item.minutes)} from ${dayNames[item.dayIndex]}?`);
+      if (!ok) return;
+
+      totalMinutes = Math.max(0, totalMinutes - item.minutes);
+      history.splice(index, 1);
+      save();
+      render();
+      showToast(`Cancelled ${formatTime(item.minutes)}`);
+    }
+
+    function resetWeek() {
+      const ok = confirm("Reset this week's OPI hours and full history?");
+      if (!ok) return;
+
+      totalMinutes = 0;
+      history = [];
+      save();
+      document.getElementById("daySelect").value = "0";
+      render();
+      showToast("Week reset");
+    }
+
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1600);
+    }
+
+    document.getElementById("daySelect").addEventListener("change", renderDays);
+
+    autoWeekCheck();
+    render();
+  </script>
+</body>
+</html>
